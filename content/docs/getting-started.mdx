@@ -1,7 +1,14 @@
 ---
 title: Getting Started
-description: Accept your first Liqo payment in about five minutes
+description: Make your first Liqo request
 ---
+
+> **Current availability.**
+> Stellar XLM and USDC asset flows are being validated on Testnet only.
+> Fiat collection and conversion are currently unavailable: fiat quotes, checkout, tips and top-ups are rejected.
+> BTC, ETH, SOL and USDT delivery is not supported.
+> Paystack and Flutterwave are not sandbox-certified.
+> Mock conversion is not a real payment capability.
 
 ## Prerequisites
 
@@ -39,19 +46,21 @@ Store your key in an environment variable — never hard-code it.
 
 ```ts
 const quote = await liqo.quote({
-  amount: 15000,
-  fromCurrency: 'NGN',
-  toAsset: 'USDC',
+  amount: 10,
+  fromCurrency: 'USDC',
+  toAsset: 'XLM',
   targetChain: 'stellar',
 });
 
-console.log(`≈ ${quote.estimatedOutput} USDC, fee ${quote.fee}`);
+console.log(`≈ ${quote.estimatedOutput} XLM, fee ${quote.fee}`);
 ```
 
 </Step>
 <Step>
 
-### Create a payment
+### Create a payment (currently unavailable)
+
+Fiat checkout is rejected with `PROVIDER_UNAVAILABLE`. The request shape is shown for reference.
 
 ```ts
 const checkout = await liqo.pay({

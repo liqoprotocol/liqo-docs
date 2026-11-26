@@ -3,7 +3,14 @@ title: Introduction
 description: What Liqo is and how the SDK fits
 ---
 
-**Liqo is Global Payments Infrastructure for Modern Businesses.** A business integrates Liqo once and can then accept payments in local fiat, stablecoins, or crypto and settle in the asset it actually wants — without holding reserves, running a treasury, or integrating payment providers directly.
+> **Current availability.**
+> Stellar XLM and USDC asset flows are being validated on Testnet only.
+> Fiat collection and conversion are currently unavailable: fiat quotes, checkout, tips and top-ups are rejected.
+> BTC, ETH, SOL and USDT delivery is not supported.
+> Paystack and Flutterwave are not sandbox-certified.
+> Mock conversion is not a real payment capability.
+
+Liqo is building payment and liquidity routing infrastructure on Stellar.
 
 `@liqo/sdk` is the official TypeScript/JavaScript client for adding Liqo payments to a **Node.js backend**.
 
@@ -43,7 +50,7 @@ See [Payments](/docs/payments) and [Transactions](/docs/transactions) for detail
 
 ## How Stellar fits in
 
-Liqo settles payments on the **Stellar network** because it's fast (seconds), low-cost (fractions of a cent), and stablecoin-native (USDC). Your customer's value arrives quickly and cheaply, and **as a developer you never touch the blockchain** — you call `pay()` and Liqo handles routing and settlement.
+Liqo targets the **Stellar network** for settlement. Today that is limited to XLM and USDC on Testnet.
 
 > **Current implementation:** Liqo currently leverages Stellar's existing network capabilities for settlement and payment infrastructure.
 >

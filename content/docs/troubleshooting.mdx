@@ -3,6 +3,13 @@ title: Troubleshooting
 description: Common issues and how to resolve them
 ---
 
+> **Current availability.**
+> Stellar XLM and USDC asset flows are being validated on Testnet only.
+> Fiat collection and conversion are currently unavailable: fiat quotes, checkout, tips and top-ups are rejected.
+> BTC, ETH, SOL and USDT delivery is not supported.
+> Paystack and Flutterwave are not sandbox-certified.
+> Mock conversion is not a real payment capability.
+
 ## `An API key is required to initialize Liqo`
 
 You constructed `new Liqo('')` or with an undefined key. Ensure `process.env.LIQO_API_KEY` is set and loaded (e.g., `dotenv`).
