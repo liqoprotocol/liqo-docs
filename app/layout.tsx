@@ -17,14 +17,14 @@ export const metadata: Metadata = {
     default: 'Liqo Docs',
     template: '%s | Liqo Docs',
   },
-  description: 'Documentation for @liqo/sdk. Stellar XLM and USDC flows are being validated on Testnet; fiat is currently unavailable.',
-  keywords: ['Liqo', 'Stellar', 'USDC', 'XLM', 'SDK'],
+  description: 'Documentation for @liqo/sdk — Global Payments Infrastructure for Modern Businesses. Accept payments in fiat, stablecoins, or crypto and settle in the asset you choose, through a single API.',
+  keywords: ['Liqo', 'payments API', 'stablecoin payments', 'Stellar payments', 'checkout SDK', 'fiat on-ramp', 'crypto payments Africa', 'USDC checkout'],
   robots: { index: true, follow: true },
   openGraph: {
     type: 'website',
     siteName: 'Liqo Docs',
     title: 'Liqo Docs',
-    description: 'Documentation for @liqo/sdk.',
+    description: 'Documentation for @liqo/sdk — Global Payments Infrastructure for Modern Businesses.',
     url: 'https://docs.liqo.network',
   },
   twitter: {
