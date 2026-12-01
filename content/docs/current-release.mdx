@@ -1,0 +1,54 @@
+---
+title: What works today
+description: The capabilities of the current Testnet release, and its limits
+---
+
+Other pages describe where Liqo is going. **This page and [Testnet conversions](/docs/testnet-conversions) describe what the current release does.** Where they differ, these two apply.
+
+## Supported
+
+| | |
+|---|---|
+| Network | Stellar **Testnet** only |
+| Assets | XLM, and USDC from issuer `GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5` |
+| Conversions | XLM → USDC and USDC → XLM, paid by an on-chain deposit |
+| Liquidity | Stellar DEX |
+| Custody | Liqo's wallet **holds the deposit** while converting. This is a custodial flow |
+
+## Not available
+
+- Mainnet, and any other chain.
+- BTC, ETH, SOL, USDT and any other asset.
+- Fiat collection, conversion or payouts in any currency, including NGN.
+- Card, bank transfer and mobile money checkout.
+- Refunds through the API.
+
+Requests for these are refused. A token merely *named* USDC from another issuer is not accepted.
+
+## Provider restrictions
+
+Only the Stellar DEX provider is enabled. Unknown providers are refused; test providers cannot be enabled in production.
+
+## Delivery verification states
+
+Treat only `completed` as delivered.
+
+| `state` | Meaning | What to do |
+|---|---|---|
+| `awaiting_deposit` | Firm quote open | Pay once, exactly |
+| `expired` | Quote lapsed unpaid | Do not pay; ask for a new quote |
+| `processing` | Deposit accepted | Wait |
+| `verifying` | Outcome not established | Do not pay or retry; wait |
+| `held` | Money received; needs a person | Do not pay again; contact support |
+| `completed` | Delivery confirmed on the network | Use `settlement hash` as proof |
+| `failed` | Nothing delivered, nothing held | You may start again |
+
+A response with `delivery_verification: "unverified_shared_settlement"` means delivery cannot be established for that record.
+
+## Known limitations
+
+- One transaction per Stellar ledger per wallet. Under load, conversions wait, and may be held for review if they wait more than five minutes.
+- A deposit that is late, of the wrong amount or asset, or without its memo is held or recorded; it is not converted.
+- A slippage limit applies: if the market gives less than the accepted minimum, nothing is swapped and the money is held.
+- Multi-step routes are not supported.
+- No accounting ledger or availability commitment exists for this release.

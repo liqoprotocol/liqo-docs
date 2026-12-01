@@ -1,0 +1,82 @@
+---
+title: Testnet conversions
+description: Firm quotes, deposits, status, errors, retries and webhooks for XLM and USDC
+---
+
+## Authentication
+
+Every request except checkout status needs `Authorization: Bearer <API_KEY>`. Keep keys on your server. Checkout status uses a per-transaction token instead: `Authorization: Checkout <statusToken>`.
+
+## Amounts
+
+Amounts are **decimal strings with at most 7 places**, for example `"2.0000000"`. Send strings. A JSON number is accepted from clients only when it cannot have lost precision; responses and webhooks use strings.
+
+## Flow
+
+1. *(Optional)* `GET /quote?from=USDC&to=XLM&amount=2` — **indicative** only.
+2. `POST /convert` — a **firm quote** and deposit instructions.
+3. The payer sends the exact `deposit.amount` of the exact asset to `deposit.address`, with `deposit.memo` as an **ID memo**, before `deposit.expiresAt`. Sending it accepts the quote.
+4. Follow `state` with `GET /transaction/:id` or hosted checkout.
+
+### `POST /convert`
+
+```json
+{ "fromAsset": "USDC", "toAsset": "XLM", "amount": "2", "recipientWallet": "G..." }
+```
+
+```json
+{
+  "success": true,
+  "data": {
+    "transactionId": "…",
+    "status": "crypto_pending",
+    "quote": { "quoteId": "…", "inputAmount": "2.0000000", "estimatedOutput": "…", "minimumOutput": "…", "fee": { "asset": "USDC", "total": "0.2560000" }, "expiresAt": "…" },
+    "deposit": { "network": "stellar", "address": "G…", "memo": "…", "asset": "USDC", "assetIssuer": "G…", "amount": "2.0000000", "expiresAt": "…" },
+    "checkout": { "statusToken": "…", "path": "/convert/…" }
+  }
+}
+```
+
+The recipient needs a trustline for USDC before receiving it.
+
+With the SDK:
+
+```ts
+const conversion = await liqo.convert({ fromAsset: 'USDC', toAsset: 'XLM', amount: '2', recipientWallet });
+// send the payer to conversion.checkoutUrl, or show conversion.deposit
+const transaction = await liqo.getTransaction(conversion.transactionId);
+if (transaction.state === 'completed') { /* delivered: transaction.txHash */ }
+```
+
+### Quote rules
+
+- Valid 10 minutes; used once; amount, assets, recipient, fee and route cannot change.
+- Execution starts within 120 seconds of an eligible deposit.
+- Fee: USD 0.25 + 0.30% (enterprise 0.05%), taken from the source amount, rounded up to 7 places. Liqo pays the network fee.
+
+## Errors
+
+`{ "success": false, "error": { "code": "...", "message": "..." } }`
+
+| Code | HTTP | Retry? |
+|---|---|---|
+| `VALIDATION_ERROR` | 400 | No: fix the request |
+| `UNSUPPORTED_PAIR`, `INVALID_ASSET` | 400 | No |
+| `UNSUPPORTED_PROVIDER` | 400 | No |
+| `CAPABILITY_DISABLED` | 403 | No |
+| `TRANSACTION_NOT_FOUND` | 404 | No |
+| `RATE_LIMIT_EXCEEDED` | 429 | Yes, later |
+| `PROVIDER_UNAVAILABLE` | 503 | Yes, later |
+
+An expired or already used quote is not an HTTP error: it appears as the transaction `state` (`expired`, or `held` if money arrived).
+
+## Idempotency and retries
+
+- **`POST /convert` is not idempotent.** The `Idempotency-Key` header does not deduplicate it. If a request fails without a response, check your transactions before asking again. A repeat creates a second quote and memo; money moves only if someone pays.
+- Reads are safe to retry.
+- One deposit converts at most once. A second payment with the same memo is recorded for review, not converted.
+- The SDK never retries `convert()`.
+
+## Webhooks
+
+Events: `transaction.completed`, `transaction.failed`, `transaction.expired`. `data.amount` is a string. Verify every delivery with `liqo.webhooks.verify({ payload, headers })` using the raw body; it checks the signature and the timestamp. Deliveries can repeat: deduplicate on your side, and confirm the `state` by reading the transaction before releasing goods. Held and unverified transactions send no `completed` event.
