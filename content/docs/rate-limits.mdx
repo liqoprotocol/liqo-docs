@@ -36,7 +36,7 @@ A request over the limit returns `HTTP 429` with the canonical `RATE_LIMITED` er
 
 ```ts
 try {
-  await liqo.quote({ amount: 100, fromCurrency: 'NGN', toAsset: 'USDC' });
+  await liqo.quote({ amount: 100, fromCurrency: 'XLM', toAsset: 'USDC' });
 } catch (err) {
   if (err instanceof LiqoApiError && err.code === 'RATE_LIMITED') {
     // back off and retry

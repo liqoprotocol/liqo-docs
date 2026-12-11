@@ -17,8 +17,8 @@ export const metadata: Metadata = {
     default: 'Liqo Docs',
     template: '%s | Liqo Docs',
   },
-  description: 'Documentation for @liqo/sdk — Global Payments Infrastructure for Modern Businesses. Accept payments in fiat, stablecoins, or crypto and settle in the asset you choose, through a single API.',
-  keywords: ['Liqo', 'payments API', 'stablecoin payments', 'Stellar payments', 'checkout SDK', 'fiat on-ramp', 'crypto payments Africa', 'USDC checkout'],
+  description: 'Documentation for @liqo/sdk — Payments infrastructure in development. Convert between XLM and USDC on Stellar Testnet through a single API.',
+  keywords: ['Liqo', 'payments API', 'stablecoin payments', 'Stellar payments', 'checkout SDK', 'USDC checkout'],
   robots: { index: true, follow: true },
   openGraph: {
     type: 'website',

@@ -6,7 +6,7 @@ description: Frequent questions
 ## General
 
 **What is Liqo?**
-Global Payments Infrastructure for Modern Businesses — accept payments in fiat, stablecoins, or crypto and settle in the asset you want, through a single API. See [Introduction](/docs).
+Payments infrastructure in development. The current release converts between XLM and USDC on Stellar Testnet through a single API. See [Introduction](/docs).
 
 **Is this SDK server-side or client-side?**
 Server-side (Node.js 18+). Never use it or your API key in a browser or mobile app.
@@ -17,10 +17,10 @@ TypeScript and JavaScript on Node.js. Edge runtimes need Node compatibility — 
 ## Payments
 
 **What currencies can customers pay in?**
-`NGN`, `GHS`, `ZAR`, `USD`, `EUR`, `GBP`.
+No fiat currencies are available in the current release. See [Currencies & Assets](/docs/currencies-assets).
 
 **What assets can I settle in?**
-`USDC`, `USDT`, `XLM`, `ETH`, `BTC`, `SOL`.
+`XLM` and `USDC` (approved issuer) on Stellar Testnet.
 
 **What's the difference between `pay()` and `checkout.sessions.create()`?**
 `pay()` is a friendlier wrapper (uses `fromCurrency`/`toWallet`) that calls `checkout.sessions.create()` (canonical `fromAsset`/`recipientWallet`). Both create the same hosted checkout session.
