@@ -70,6 +70,37 @@ if (transaction.state === 'completed') { /* delivered: transaction.txHash */ }
 
 An expired or already used quote is not an HTTP error: it appears as the transaction `state` (`expired`, or `held` if money arrived).
 
+## Transaction state and held deposits
+
+Read `state`, not `status`, to know what is established. Only `completed` means delivered.
+
+| `state` | Meaning |
+|---|---|
+| `awaiting_deposit` | The quote is open and no matching deposit has been received. |
+| `processing` | The deposit matched and the conversion is running. |
+| `verifying` | The outcome is not yet established. Treat it as not delivered. |
+| `held` | A deposit arrived but will **not** be converted. `heldReason` says why. |
+| `completed` | Delivered. `txHash` is the Stellar transaction. |
+| `expired`, `failed` | Final. Nothing was delivered. |
+
+A held transaction keeps the public `status` `settling`, so `state` is the field to act on. In the API the reason is `held_reason`; in the SDK it is `heldReason`:
+
+| Reason | Cause |
+|---|---|
+| `wrong_amount` | The amount was not exactly the quoted amount. |
+| `quote_expired` | The deposit arrived after the quote expired. |
+| `no_quote` | No accepted quote was found for the deposit. |
+| `payout_unavailable` | The requested payout is not available in this release. |
+
+The reason is `null` when the transaction is not held. Money from a held deposit is **not refunded automatically** in the current release: Liqo reviews it and returns it separately. Deposits that match no open quote at all (a wrong memo, no memo, or the wrong asset) are not tied to a transaction; the quote stays `awaiting_deposit` until it expires.
+
+```ts
+const tx = await liqo.getTransaction(conversion.transactionId);
+if (tx.state === 'held') {
+  console.log(tx.heldReason); // 'wrong_amount' | 'quote_expired' | ...
+}
+```
+
 ## Idempotency and retries
 
 - **`POST /convert` is not idempotent.** The `Idempotency-Key` header does not deduplicate it. If a request fails without a response, check your transactions before asking again. A repeat creates a second quote and memo; money moves only if someone pays.
