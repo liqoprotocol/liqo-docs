@@ -92,7 +92,7 @@ A held transaction keeps the public `status` `settling`, so `state` is the field
 | `no_quote` | No accepted quote was found for the deposit. |
 | `payout_unavailable` | The requested payout is not available in this release. |
 
-The reason is `null` when the transaction is not held. Money from a held deposit is **not refunded automatically** in the current release: Liqo reviews it and returns it separately. Deposits that match no open quote at all (a wrong memo, no memo, or the wrong asset) are not tied to a transaction; the quote stays `awaiting_deposit` until it expires.
+The reason is `null` when the transaction is not held. Money from a held deposit is **not refunded automatically** in the current release. It is handled manually. Deposits that match no open quote at all (a wrong memo, no memo, or the wrong asset) are not tied to a transaction; the quote stays `awaiting_deposit` until it expires.
 
 ```ts
 const tx = await liqo.getTransaction(conversion.transactionId);
