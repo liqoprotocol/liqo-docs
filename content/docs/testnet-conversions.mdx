@@ -50,6 +50,7 @@ if (transaction.state === 'completed') { /* delivered: transaction.txHash */ }
 
 ### Quote rules
 
+- `fromAsset` and `toAsset` must be different. Converting an asset into itself is refused with `UNSUPPORTED_PAIR` (HTTP 400); the SDK refuses it before calling the API.
 - Valid 10 minutes; used once; amount, assets, recipient, fee and route cannot change.
 - Execution starts within 120 seconds of an eligible deposit.
 - Fee: USD 0.25 + 0.30% (enterprise 0.05%), taken from the source amount, rounded up to 7 places. Liqo pays the network fee.
