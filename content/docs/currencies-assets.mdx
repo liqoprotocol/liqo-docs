@@ -1,75 +1,28 @@
 ---
-title: Supported Currencies & Assets
-description: Every fromCurrency, toAsset, and targetChain combination Liqo accepts
+title: Currencies & Assets
+description: What Liqo supports in the current release
 ---
 
-Canonical reference for the values `pay()` and `checkout.sessions.create()` accept. These are
-referenced individually across [Payments](/docs/payments), [Checkout](/docs/checkout), and the
-[API Reference](/docs/api-reference) — this page is the single place to look them up.
+## Available now
 
-## Fiat currencies you can collect (`fromCurrency` / `fromAsset`)
+The current release runs on **Stellar Testnet** only. Two assets can be converted between each other:
 
-| Currency | Code |
-|---|---|
-| Nigerian Naira | `NGN` |
-| Ghanaian Cedi | `GHS` |
-| South African Rand | `ZAR` |
-| US Dollar | `USD` |
-| Euro | `EUR` |
-| British Pound | `GBP` |
+| Asset | Network | Notes |
+|---|---|---|
+| `XLM` | Stellar Testnet | Native asset |
+| `USDC` | Stellar Testnet | Only the single approved issuer is accepted |
 
-## Assets you can settle in (`toAsset`)
+Recipient wallets must be Stellar addresses (`G…`, 56 characters). `targetChain` is always `stellar`.
 
-| Asset | Code |
-|---|---|
-| USD Coin | `USDC` |
-| Tether | `USDT` |
-| Stellar Lumens | `XLM` |
-| Ether | `ETH` |
-| Bitcoin | `BTC` |
-| Solana | `SOL` |
+See [Current release](/docs/current-release) and [Testnet conversions](/docs/testnet-conversions) for the exact flow and limits.
 
-## Chains (`targetChain`)
+## Not available
 
-| Chain | Value |
-|---|---|
-| Stellar | `stellar` |
-| Solana | `solana` |
-| Ethereum | `ethereum` |
+These are **not supported** in the current release, and requests that use them are refused:
 
-## How asset and chain relate
+- Fiat currencies of any kind (funding or payouts)
+- Other blockchains, including Ethereum and Solana
+- Other assets, including USDT, ETH, BTC and SOL
+- Mainnet
 
-`targetChain` is optional — if you omit it, the SDK infers it from `toAsset`:
-
-| `toAsset` | Inferred chain |
-|---|---|
-| `SOL` | `solana` |
-| `ETH` | `ethereum` |
-| everything else (`USDC`, `USDT`, `XLM`, `BTC`) | `stellar` |
-
-Set `targetChain` explicitly whenever `toAsset` is chain-ambiguous (e.g. `USDC` exists on more than one
-chain) and you need a specific one.
-
-## Wallet address validation
-
-The SDK validates `toWallet` against the resolved chain **before any network call**, throwing a
-`LiqoSdkError` on mismatch:
-
-| Chain | Expected format |
-|---|---|
-| `stellar` | `G…` — 56 characters |
-| `ethereum` | `0x…` — 40 hex characters |
-| `solana` | base58 — 32–44 characters |
-
-```ts
-await liqo.pay({
-  amount: 15000,
-  fromCurrency: 'NGN',
-  toAsset: 'USDC',
-  toWallet: 'G...RECIPIENT', // must match targetChain's expected format
-  targetChain: 'stellar',
-  // ...
-});
-```
-
-See [Payments](/docs/payments#wallet--chain-matching) for the full validation behavior.
+Support for any of these will be announced in the [changelog](/docs/changelog) once it exists and has been tested.

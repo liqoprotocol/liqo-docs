@@ -40,7 +40,7 @@ For convenience, the SDK **normalizes** these into four states on `TransactionRe
 | SDK status | Canonical statuses it covers |
 |---|---|
 | `pending` | created, awaiting_payment, payment_confirmed, routing, executing, settling |
-| `requires_action` | (awaiting inbound fiat payment) |
+| `requires_action` | (reserved; not used in the current release) |
 | `completed` | completed |
 | `failed` | failed, expired, cancelled |
 
@@ -74,5 +74,5 @@ Throws a `LiqoSdkError` if the timeout elapses first. Defaults come from the cli
 ## Transaction types
 
 - `swap` — currency/asset conversion
-- `onramp` — fiat-funded flow requiring customer action
+- `onramp` — fiat-funded flow (not available in the current release)
 - `payout` — sending an asset to a wallet

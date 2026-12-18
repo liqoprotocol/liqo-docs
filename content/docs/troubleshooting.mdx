@@ -20,9 +20,9 @@ Almost always a **raw body** problem. The signature is over the exact bytes Liqo
 
 The request is older than 300 seconds (or your server clock is skewed). Sync your server clock (NTP). You can widen `toleranceSeconds` if genuinely needed, but keep it tight for replay protection.
 
-## `toWallet must be a valid Stellar/Ethereum/Solana wallet`
+## `recipientWallet must be a Stellar address`
 
-The wallet doesn't match the `targetChain` (or the asset-inferred chain). Stellar = `G…` (56 chars), Ethereum = `0x…` (40 hex), Solana = base58 (32–44 chars). Set `targetChain` explicitly if needed.
+Only Stellar recipients are supported in the current release: the address must start with `G` and be 56 characters long.
 
 ## `Liqo is temporarily unavailable: …`
 
