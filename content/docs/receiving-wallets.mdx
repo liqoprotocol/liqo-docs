@@ -1,0 +1,58 @@
+---
+title: Receiving wallets
+description: Save wallets, route payments to them by ID, set a default, and understand the checks
+---
+
+A receiving wallet is a destination you save once and then refer to by ID. Liqo checks it when you save it and again when you convert.
+
+## Endpoints
+
+All use your API key.
+
+| Method | Path | Purpose |
+|---|---|---|
+| `GET` | `/settlement-accounts` | List saved wallets |
+| `POST` | `/settlement-accounts` | Save a wallet |
+| `PATCH` | `/settlement-accounts/:id` | Rename, change currencies, or make it the default |
+| `DELETE` | `/settlement-accounts/:id` | Remove a wallet (the default moves to another wallet if one exists) |
+
+## Choosing the wallet on a conversion
+
+`POST /convert` picks the destination in this order:
+
+1. `recipientWalletId`, if you send it.
+2. A raw `recipientWallet` address, only if it matches a saved wallet.
+3. Your **default** receiving wallet.
+
+If none apply you get `WALLET_REQUIRED`.
+
+```json
+{ "fromAsset": "XLM", "toAsset": "USDC", "amount": "5", "recipientWalletId": "<id>" }
+```
+
+## Checks
+
+- The network must be supported. Today that is `stellar`.
+- The asset must be supported on that network.
+- The address must be valid for the network.
+- The account must exist on Stellar, and for USDC it must hold a trustline for the issuer.
+- The wallet must accept the currency you are converting from.
+
+## Duplicates
+
+The same address, network and asset cannot be saved twice. A second save returns `DUPLICATE_WALLET` (HTTP 409).
+
+## Errors
+
+| Code | When |
+|---|---|
+| `UNSUPPORTED_NETWORK`, `UNSUPPORTED_ASSET` | The network or asset is not supported |
+| `INVALID_WALLET_ADDRESS` | The address is not valid for the network |
+| `WALLET_NOT_FUNDED` | The Stellar account does not exist yet. Fund it with XLM first |
+| `WALLET_CANNOT_RECEIVE_ASSET` | For example, no USDC trustline |
+| `WALLET_CHECK_UNAVAILABLE` | The network could not be checked (HTTP 503). Retry |
+| `WALLET_NOT_FOUND`, `WALLET_NOT_REGISTERED` | The ID or address is not a saved wallet |
+| `WALLET_REQUIRED` | No ID, no matching address, no default |
+| `WALLET_NETWORK_MISMATCH`, `WALLET_ASSET_MISMATCH` | The wallet does not receive the requested network or asset |
+| `CURRENCY_NOT_ACCEPTED` | The wallet does not accept the currency being sent |
+| `DUPLICATE_WALLET` | The wallet is already saved |

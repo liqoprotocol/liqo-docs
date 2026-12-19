@@ -21,7 +21,7 @@ Amounts are **decimal strings with at most 7 places**, for example `"2.0000000"`
 ### `POST /convert`
 
 ```json
-{ "fromAsset": "USDC", "toAsset": "XLM", "amount": "2", "recipientWallet": "G..." }
+{ "fromAsset": "USDC", "toAsset": "XLM", "amount": "2", "recipientWalletId": "<receiving wallet id>" }
 ```
 
 ```json
@@ -30,19 +30,19 @@ Amounts are **decimal strings with at most 7 places**, for example `"2.0000000"`
   "data": {
     "transactionId": "…",
     "status": "crypto_pending",
-    "quote": { "quoteId": "…", "inputAmount": "2.0000000", "estimatedOutput": "…", "minimumOutput": "…", "fee": { "asset": "USDC", "total": "0.2560000" }, "expiresAt": "…" },
+    "quote": { "quoteId": "…", "inputAmount": "2.0000000", "estimatedOutput": "…", "minimumOutput": "…", "fee": { "asset": "USDC", "total": "0.2560000" }, "totalPayable": "…", "expiresAt": "…" },
     "deposit": { "network": "stellar", "address": "G…", "memo": "…", "memoType": "id", "asset": "USDC", "assetIssuer": "G…", "amount": "2.0000000", "expiresAt": "…" },
     "checkout": { "statusToken": "…", "path": "/convert/…" }
   }
 }
 ```
 
-The recipient needs a trustline for USDC before receiving it.
+Send `recipientWalletId` (a saved [receiving wallet](/docs/receiving-wallets)), or omit it to use the account's default receiving wallet. Raw addresses are accepted only when they match a saved wallet. The recipient needs a trustline for USDC before receiving it.
 
 With the SDK:
 
 ```ts
-const conversion = await liqo.convert({ fromAsset: 'USDC', toAsset: 'XLM', amount: '2', recipientWallet });
+const conversion = await liqo.convert({ fromAsset: 'USDC', toAsset: 'XLM', amount: '2', recipientWalletId });
 // send the payer to conversion.checkoutUrl, or show conversion.deposit
 const transaction = await liqo.getTransaction(conversion.transactionId);
 if (transaction.state === 'completed') { /* delivered: transaction.txHash */ }
@@ -53,7 +53,7 @@ if (transaction.state === 'completed') { /* delivered: transaction.txHash */ }
 - `fromAsset` and `toAsset` must be different. Converting an asset into itself is refused with `VALIDATION_ERROR` (HTTP 400); the SDK refuses it before calling the API.
 - Valid 10 minutes; used once; amount, assets, recipient, fee and route cannot change.
 - Execution starts within 120 seconds of an eligible deposit.
-- Fee: USD 0.25 + 0.30% (enterprise 0.05%), taken from the source amount, rounded up to 7 places. Liqo pays the network fee.
+- Fee: 4% of the source amount plus USD 0.35, converted into the source asset when the quote is made and rounded up to 7 places. See [Pricing](/docs/pricing). Liqo pays the network fee.
 
 ## Errors
 
