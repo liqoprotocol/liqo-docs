@@ -1,0 +1,37 @@
+---
+title: Pricing
+description: What a conversion costs, how fees appear in a quote, and the optional merchant markup
+---
+
+## Liqo fee
+
+Every conversion costs **4% of the source amount plus USD 0.35**. The fixed USD 0.35 is converted into the source asset at quote time. The result is rounded up to 7 places and taken from the source amount.
+
+## Provider costs
+
+If a provider charges for a swap, the cost is shared between the customer and Liqo. On Stellar today the swap has no provider fee, so the provider share is `0`.
+
+## Reading a quote
+
+`customerFees` in a quote or conversion shows what the customer pays:
+
+```json
+{
+  "pricingVersion": "liqo-2026-12-v2",
+  "asset": "XLM",
+  "transactionAmount": "5.0000000",
+  "variableFee": "0.2000000",
+  "fixedFee": "0.1578728",
+  "liqoFee": "0.3578728",
+  "providerCostShare": "0.0000000",
+  "totalFee": "0.3578728"
+}
+```
+
+`totalFee` is the `liqoFee` plus the customer's provider share. Pricing is recorded with each transaction and tagged with `pricingVersion`.
+
+## Merchant markup
+
+You can add your own markup on top, from **0% to 10%**, per project (`merchantMarkupPercent`). It is recorded as your earning, separate from Liqo's fee, and shows in your analytics as revenue. It only applies to conversions created after you set it.
+
+Liqo's fee is your cost and never counts as your revenue.
