@@ -1,6 +1,6 @@
 ---
 title: Testnet conversions
-description: Firm quotes, deposits, status, errors, retries and webhooks for XLM and USDC
+description: Firm quotes, deposits, status, errors, safe retries and webhooks for XLM and USDC
 ---
 
 ## Authentication
@@ -104,10 +104,34 @@ if (tx.state === 'held') {
 
 ## Idempotency and retries
 
-- **`POST /convert` is not idempotent.** The `Idempotency-Key` header does not deduplicate it. If a request fails without a response, check your transactions before asking again. A repeat creates a second quote and memo; money moves only if someone pays.
+Send an `Idempotency-Key` header with `POST /convert` so that repeating a request cannot create a second transaction. In the SDK (2.1.0 or later), pass `idempotencyKey`:
+
+```ts
+const conversion = await liqo.convert({
+  fromAsset: 'USDC',
+  toAsset: 'XLM',
+  amount: '2',
+  recipientWalletId,
+  idempotencyKey: `order-${order.id}`,
+});
+```
+
+Use one key per thing you want converted, such as your order ID, and send the same key every time you repeat that request. If you do not pass one, the SDK generates a new key on each call, so a second call creates a second transaction.
+
+| You send | You get |
+|---|---|
+| The same key and the same request, after it succeeded | The first response again, with the header `Idempotent-Replayed: true` |
+| The same key with a different request | HTTP 422 |
+| The same key while the first request is still running | HTTP 409: repeat it shortly |
+| The same key after the first request failed | The request runs again |
+
+- A key is 1 to 255 visible ASCII characters, scoped to your project.
+- Keys are kept for 24 hours. After that the same key creates a new transaction.
+- A replayed response is the original one, so its quote may have expired. Check `expiresAt` before asking the payer to send funds.
+- HTTP 409 and 422 use the error code `VALIDATION_ERROR`.
+- The SDK never retries `convert()` by itself.
 - Reads are safe to retry.
 - One deposit converts at most once. A second payment with the same memo is recorded for review, not converted.
-- The SDK never retries `convert()`.
 
 ## Webhooks
 
